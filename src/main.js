@@ -2,13 +2,15 @@ import "./style.css";
 
 // Each tap of the main button closes the running segment and starts the
 // next one, alternating exercise → rest → exercise … "Done" closes the last
-// segment and downloads everything as CSV.
+// segment; then the times can be downloaded as CSV or a new workout started.
 
 const $ = (id) => document.getElementById(id);
 const phaseEl = $("phase");
 const clockEl = $("clock");
 const mainBtn = $("main");
 const doneBtn = $("done");
+const downloadBtn = $("download");
+const newBtn = $("new");
 const lapsEl = $("laps");
 
 const PHASES = ["Exercise", "Rest"];
@@ -16,6 +18,7 @@ const PHASES = ["Exercise", "Rest"];
 let segments = []; // { phase, start: Date, ms }
 let current = null; // { phase, start: Date, t0: ms timestamp }
 let wakeLock = null;
+let downloaded = false;
 
 function fmt(ms) {
   const tenths = Math.floor(ms / 100);
@@ -78,20 +81,24 @@ function download() {
   const a = Object.assign(document.createElement("a"), { href: url, download: name });
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloaded = true;
 }
 
 function reset() {
   segments = [];
+  downloaded = false;
   lapsEl.replaceChildren();
   phaseEl.textContent = "Ready";
   clockEl.textContent = fmt(0);
   mainBtn.textContent = "Start workout";
   delete document.body.dataset.phase;
+  mainBtn.hidden = false;
   doneBtn.hidden = true;
+  downloadBtn.hidden = true;
+  newBtn.hidden = true;
 }
 
 mainBtn.addEventListener("click", () => {
-  if (!current && segments.length) reset(); // after Done: start fresh
   if (!current) {
     startSegment(PHASES[0]);
     doneBtn.hidden = false;
@@ -108,14 +115,22 @@ mainBtn.addEventListener("click", () => {
 doneBtn.addEventListener("click", () => {
   if (!current) return;
   closeSegment();
-  download();
   phaseEl.textContent = "Done";
   delete document.body.dataset.phase;
   clockEl.textContent = fmt(segments.reduce((sum, s) => sum + s.ms, 0));
-  mainBtn.textContent = "New workout";
+  mainBtn.hidden = true;
   doneBtn.hidden = true;
+  downloadBtn.hidden = false;
+  newBtn.hidden = false;
   wakeLock?.release();
   wakeLock = null;
+});
+
+downloadBtn.addEventListener("click", download);
+
+newBtn.addEventListener("click", () => {
+  if (!downloaded && !confirm("Start a new workout without downloading these times?")) return;
+  reset();
 });
 
 // The wake lock drops when the tab is hidden; take it again on return.
@@ -124,5 +139,5 @@ document.addEventListener("visibilitychange", () => {
 });
 
 window.addEventListener("beforeunload", (e) => {
-  if (current) e.preventDefault();
+  if (current || (segments.length && !downloaded)) e.preventDefault();
 });

@@ -1,0 +1,128 @@
+import "./style.css";
+
+// Each tap of the main button closes the running segment and starts the
+// next one, alternating exercise → rest → exercise … "Done" closes the last
+// segment and downloads everything as CSV.
+
+const $ = (id) => document.getElementById(id);
+const phaseEl = $("phase");
+const clockEl = $("clock");
+const mainBtn = $("main");
+const doneBtn = $("done");
+const lapsEl = $("laps");
+
+const PHASES = ["Exercise", "Rest"];
+
+let segments = []; // { phase, start: Date, ms }
+let current = null; // { phase, start: Date, t0: ms timestamp }
+let wakeLock = null;
+
+function fmt(ms) {
+  const tenths = Math.floor(ms / 100);
+  const m = Math.floor(tenths / 600);
+  const s = Math.floor(tenths / 10) % 60;
+  return `${m}:${String(s).padStart(2, "0")}.${tenths % 10}`;
+}
+
+function startSegment(phase) {
+  current = { phase, start: new Date(), t0: performance.now() };
+  phaseEl.textContent = phase;
+  document.body.dataset.phase = phase.toLowerCase();
+  mainBtn.textContent = phase === "Exercise" ? "Rest" : "Exercise";
+}
+
+function closeSegment() {
+  const ms = performance.now() - current.t0;
+  segments.push({ phase: current.phase, start: current.start, ms });
+  const li = document.createElement("li");
+  li.className = current.phase.toLowerCase();
+  li.innerHTML = `<span>${current.phase}</span><span>${fmt(ms)}</span>`;
+  lapsEl.prepend(li);
+  current = null;
+}
+
+function tick() {
+  if (!current) return;
+  clockEl.textContent = fmt(performance.now() - current.t0);
+  requestAnimationFrame(tick);
+}
+
+async function keepAwake() {
+  try {
+    wakeLock = await navigator.wakeLock?.request("screen");
+  } catch {
+    // Not supported or denied — the timer still works, the screen may sleep.
+  }
+}
+
+// Truncated to tenths, like fmt(), so both columns always agree.
+const secs = (ms) => (Math.floor(ms / 100) / 10).toFixed(1);
+
+function toCsv() {
+  const pad = (n) => String(n).padStart(2, "0");
+  const time = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  const rows = [["#", "phase", "start", "seconds", "duration"]];
+  segments.forEach((s, i) =>
+    rows.push([i + 1, s.phase, time(s.start), secs(s.ms), fmt(s.ms)])
+  );
+  const total = segments.reduce((sum, s) => sum + s.ms, 0);
+  rows.push(["", "Total", "", secs(total), fmt(total)]);
+  return rows.map((r) => r.join(",")).join("\n") + "\n";
+}
+
+function download() {
+  const d = segments[0].start;
+  const pad = (n) => String(n).padStart(2, "0");
+  const name = `workout-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.csv`;
+  const url = URL.createObjectURL(new Blob([toCsv()], { type: "text/csv" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function reset() {
+  segments = [];
+  lapsEl.replaceChildren();
+  phaseEl.textContent = "Ready";
+  clockEl.textContent = fmt(0);
+  mainBtn.textContent = "Start workout";
+  delete document.body.dataset.phase;
+  doneBtn.hidden = true;
+}
+
+mainBtn.addEventListener("click", () => {
+  if (!current && segments.length) reset(); // after Done: start fresh
+  if (!current) {
+    startSegment(PHASES[0]);
+    doneBtn.hidden = false;
+    keepAwake();
+    tick();
+    return;
+  }
+  const next = current.phase === "Exercise" ? "Rest" : "Exercise";
+  closeSegment();
+  startSegment(next);
+  tick();
+});
+
+doneBtn.addEventListener("click", () => {
+  if (!current) return;
+  closeSegment();
+  download();
+  phaseEl.textContent = "Done";
+  delete document.body.dataset.phase;
+  clockEl.textContent = fmt(segments.reduce((sum, s) => sum + s.ms, 0));
+  mainBtn.textContent = "New workout";
+  doneBtn.hidden = true;
+  wakeLock?.release();
+  wakeLock = null;
+});
+
+// The wake lock drops when the tab is hidden; take it again on return.
+document.addEventListener("visibilitychange", () => {
+  if (current && document.visibilityState === "visible") keepAwake();
+});
+
+window.addEventListener("beforeunload", (e) => {
+  if (current) e.preventDefault();
+});

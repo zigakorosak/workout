@@ -1,0 +1,98 @@
+:root {
+  --bg: #1d2430;
+  --fg: #f4f1ea;
+  --muted: #8a93a3;
+  --exercise: #ff7a45;
+  --rest: #4cb5ae;
+  --accent: var(--fg);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+
+body[data-phase="exercise"] { --accent: var(--exercise); }
+body[data-phase="rest"] { --accent: var(--rest); }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+main {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 3rem 1rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.phase {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.clock {
+  margin: 0 0 1rem;
+  font-size: clamp(4rem, 20vw, 6rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  width: 100%;
+  border: 0;
+  border-radius: 1rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.main {
+  padding: 2.5rem 1rem;
+  font-size: 1.75rem;
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* The button shows the phase you switch *to*, so colour it that way. */
+body[data-phase="exercise"] .main { background: var(--rest); }
+body[data-phase="rest"] .main { background: var(--exercise); }
+
+.main:active { transform: scale(0.98); }
+
+.done {
+  padding: 1rem;
+  font-size: 1.1rem;
+  background: transparent;
+  color: var(--fg);
+  border: 2px solid var(--muted);
+}
+
+.laps {
+  width: 100%;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.laps li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6rem 0.25rem;
+  border-bottom: 1px solid #2c3544;
+}
+
+.laps li.exercise span:first-child { color: var(--exercise); }
+.laps li.rest span:first-child { color: var(--rest); }

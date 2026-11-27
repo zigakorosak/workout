@@ -20,7 +20,10 @@ html { background: var(--bg); }
 
 body {
   margin: 0;
-  min-height: 100dvh;
+  /* The height with the address bar hidden: while the bar is shown the page
+     is a bit taller than the screen, so it can scroll, and scrolling is what
+     makes mobile browsers hide the bar. */
+  min-height: 100lvh;
   background: var(--bg);
   color: var(--fg);
   -webkit-tap-highlight-color: transparent;

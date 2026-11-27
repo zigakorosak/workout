@@ -1,7 +1,9 @@
 :root {
-  --bg: #1d2430;
+  /* Pure black, so AMOLED screens switch those pixels off. */
+  --bg: #000;
   --fg: #f4f1ea;
-  --muted: #8a93a3;
+  --muted: #5c6370;
+  --line: #1a1a1a;
   --exercise: #ff7a45;
   --rest: #4cb5ae;
   --accent: var(--fg);
@@ -13,6 +15,8 @@ body[data-phase="exercise"] { --accent: var(--exercise); }
 body[data-phase="rest"] { --accent: var(--rest); }
 
 * { box-sizing: border-box; }
+
+html { background: var(--bg); }
 
 body {
   margin: 0;
@@ -58,18 +62,25 @@ button {
   touch-action: manipulation;
 }
 
+/* Outlined rather than filled: a big lit block is what costs on AMOLED. */
 .main {
+  --btn: var(--fg);
   padding: 2.5rem 1rem;
   font-size: 1.75rem;
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--bg);
+  color: var(--btn);
+  border: 3px solid var(--btn);
 }
 
 /* The button shows the phase you switch *to*, so colour it that way. */
-body[data-phase="exercise"] .main { background: var(--rest); }
-body[data-phase="rest"] .main { background: var(--exercise); }
+body[data-phase="exercise"] .main { --btn: var(--rest); }
+body[data-phase="rest"] .main { --btn: var(--exercise); }
 
-.main:active { transform: scale(0.98); }
+.main:active {
+  transform: scale(0.98);
+  background: var(--btn);
+  color: var(--bg);
+}
 
 .done {
   padding: 1rem;
@@ -91,7 +102,7 @@ body[data-phase="rest"] .main { background: var(--exercise); }
   display: flex;
   justify-content: space-between;
   padding: 0.6rem 0.25rem;
-  border-bottom: 1px solid #2c3544;
+  border-bottom: 1px solid var(--line);
 }
 
 .laps li.exercise span:first-child { color: var(--exercise); }

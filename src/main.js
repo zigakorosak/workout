@@ -12,6 +12,8 @@ const doneBtn = $("done");
 const downloadBtn = $("download");
 const newBtn = $("new");
 const lapsEl = $("laps");
+const splitsEl = $("splits");
+const countEl = $("count");
 
 const PHASES = ["Exercise", "Rest"];
 
@@ -41,6 +43,8 @@ function closeSegment() {
   li.className = current.phase.toLowerCase();
   li.innerHTML = `<span>${current.phase}</span><span>${fmt(ms)}</span>`;
   lapsEl.prepend(li);
+  countEl.textContent = `(${segments.length})`;
+  splitsEl.hidden = false;
   current = null;
 }
 
@@ -88,6 +92,7 @@ function reset() {
   segments = [];
   downloaded = false;
   lapsEl.replaceChildren();
+  splitsEl.hidden = true;
   phaseEl.textContent = "Ready";
   clockEl.textContent = fmt(0);
   mainBtn.textContent = "Start workout";

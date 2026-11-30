@@ -93,9 +93,34 @@ body[data-phase="rest"] .main { --btn: var(--exercise); }
   border: 2px solid var(--muted);
 }
 
+.splits {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.splits summary {
+  padding: 0.6rem 0.25rem;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+}
+
+.splits summary::-webkit-details-marker { display: none; }
+
+/* Our own arrow, so it looks the same in every browser. */
+.splits summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 1.2em;
+}
+
+.splits[open] summary::before { content: "▾"; }
+
 .laps {
   width: 100%;
-  margin: 1rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   font-variant-numeric: tabular-nums;

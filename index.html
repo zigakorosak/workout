@@ -15,7 +15,10 @@
       <button id="done" class="done" hidden>Done</button>
       <button id="download" class="main" hidden>Download CSV</button>
       <button id="new" class="done" hidden>New workout</button>
-      <ol id="laps" class="laps"></ol>
+      <details id="splits" class="splits" open hidden>
+        <summary>Split times <span id="count" class="count"></span></summary>
+        <ol id="laps" class="laps"></ol>
+      </details>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>

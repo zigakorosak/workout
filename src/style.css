@@ -98,25 +98,32 @@ body[data-phase="rest"] .main { --btn: var(--exercise); }
   margin-top: 1rem;
 }
 
-.splits summary {
+.splits-toggle {
+  display: flex;
+  gap: 0.3em;
   padding: 0.6rem 0.25rem;
+  background: none;
   color: var(--muted);
   font-weight: 600;
-  cursor: pointer;
+  text-align: left;
   user-select: none;
-  list-style: none;
 }
 
-.splits summary::-webkit-details-marker { display: none; }
-
-/* Our own arrow, so it looks the same in every browser. */
-.splits summary::before {
+.splits-toggle::before {
   content: "▸";
-  display: inline-block;
   width: 1.2em;
 }
 
-.splits[open] summary::before { content: "▾"; }
+.splits:not([data-view="closed"]) .splits-toggle::before { content: "▾"; }
+
+.view-label {
+  margin-left: auto;
+  font-weight: 400;
+}
+
+/* The list is newest first, so "recent" is its first four rows. */
+.splits[data-view="closed"] .laps { display: none; }
+.splits[data-view="recent"] .laps li:nth-child(n + 5) { display: none; }
 
 .laps {
   width: 100%;

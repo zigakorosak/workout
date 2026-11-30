@@ -15,10 +15,12 @@
       <button id="done" class="done" hidden>Done</button>
       <button id="download" class="main" hidden>Download CSV</button>
       <button id="new" class="done" hidden>New workout</button>
-      <details id="splits" class="splits" open hidden>
-        <summary>Split times <span id="count" class="count"></span></summary>
+      <section id="splits" class="splits" data-view="closed" hidden>
+        <button id="splits-toggle" class="splits-toggle" aria-controls="laps" aria-expanded="false">
+          Split times <span id="count"></span><span id="view-label" class="view-label"></span>
+        </button>
         <ol id="laps" class="laps"></ol>
-      </details>
+      </section>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>

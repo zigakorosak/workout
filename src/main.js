@@ -14,6 +14,19 @@ const newBtn = $("new");
 const lapsEl = $("laps");
 const splitsEl = $("splits");
 const countEl = $("count");
+const splitsToggle = $("splits-toggle");
+const viewLabel = $("view-label");
+
+// Split times start collapsed; each tap on the heading goes
+// closed → the 4 most recent (2 exercise, 2 rest) → all → closed.
+const VIEWS = ["closed", "recent", "all"];
+const VIEW_LABELS = { closed: "", recent: "last 4", all: "all" };
+
+function setView(view) {
+  splitsEl.dataset.view = view;
+  splitsToggle.setAttribute("aria-expanded", String(view !== "closed"));
+  viewLabel.textContent = VIEW_LABELS[view];
+}
 
 const PHASES = ["Exercise", "Rest"];
 
@@ -93,6 +106,7 @@ function reset() {
   downloaded = false;
   lapsEl.replaceChildren();
   splitsEl.hidden = true;
+  setView("closed");
   phaseEl.textContent = "Ready";
   clockEl.textContent = fmt(0);
   mainBtn.textContent = "Start workout";
@@ -132,6 +146,11 @@ doneBtn.addEventListener("click", () => {
 });
 
 downloadBtn.addEventListener("click", download);
+
+splitsToggle.addEventListener("click", () => {
+  const i = VIEWS.indexOf(splitsEl.dataset.view);
+  setView(VIEWS[(i + 1) % VIEWS.length]);
+});
 
 newBtn.addEventListener("click", () => {
   if (!downloaded && !confirm("Start a new workout without downloading these times?")) return;

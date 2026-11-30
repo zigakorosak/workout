@@ -55,6 +55,14 @@ main {
   font-variant-numeric: tabular-nums;
 }
 
+.total {
+  /* Tucked under the clock: cancels the gap and the clock's margin. */
+  margin: -1.75rem 0 1rem;
+  color: var(--muted);
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
 button {
   width: 100%;
   border: 0;

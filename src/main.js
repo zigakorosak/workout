@@ -7,6 +7,8 @@ import "./style.css";
 const $ = (id) => document.getElementById(id);
 const phaseEl = $("phase");
 const clockEl = $("clock");
+const totalEl = $("total");
+const totalTimeEl = $("total-time");
 const mainBtn = $("main");
 const doneBtn = $("done");
 const downloadBtn = $("download");
@@ -33,6 +35,7 @@ const PHASES = ["Exercise", "Rest"];
 let segments = []; // { phase, start: Date, ms }
 let current = null; // { phase, start: Date, t0: ms timestamp }
 let wakeLock = null;
+let workoutT0 = 0; // segments run back to back, so total = now − this
 let downloaded = false;
 
 function fmt(ms) {
@@ -63,7 +66,9 @@ function closeSegment() {
 
 function tick() {
   if (!current) return;
-  clockEl.textContent = fmt(performance.now() - current.t0);
+  const now = performance.now();
+  clockEl.textContent = fmt(now - current.t0);
+  totalTimeEl.textContent = fmt(now - workoutT0);
   requestAnimationFrame(tick);
 }
 
@@ -120,6 +125,8 @@ function reset() {
 mainBtn.addEventListener("click", () => {
   if (!current) {
     startSegment(PHASES[0]);
+    workoutT0 = current.t0;
+    totalEl.hidden = false;
     doneBtn.hidden = false;
     keepAwake();
     tick();
@@ -127,14 +134,14 @@ mainBtn.addEventListener("click", () => {
   }
   const next = current.phase === "Exercise" ? "Rest" : "Exercise";
   closeSegment();
-  startSegment(next);
-  tick();
+  startSegment(next); // the running tick() loop picks up the new segment
 });
 
 doneBtn.addEventListener("click", () => {
   if (!current) return;
   closeSegment();
   phaseEl.textContent = "Done";
+  totalEl.hidden = true; // the big clock shows the total now
   delete document.body.dataset.phase;
   clockEl.textContent = fmt(segments.reduce((sum, s) => sum + s.ms, 0));
   mainBtn.hidden = true;

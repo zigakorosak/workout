@@ -9,6 +9,11 @@ tap after that saves the time and switches between exercise and rest.
 Vanilla JS + [Vite](https://vite.dev/), fully static. Keeps the screen
 awake while a workout runs (where the browser supports it).
 
+Installable as an app (Add to Home Screen / Install app): opens full
+screen without the browser bar. `public/manifest.webmanifest` and the icons
+in `public/`; `icon-maskable.svg` is the source of the maskable and Apple
+icons, the others are rendered from `public/favicon.svg`.
+
 ```sh
 npm install
 npm run dev      # local dev server

@@ -19,8 +19,10 @@ async function cachePage(res) {
   const cache = await caches.open(CACHE);
   const html = await res.clone().text();
   const keep = new Set([PAGE, ...STATIC, ...assetsIn(html)]);
-  await cache.put(PAGE, res);
+  // Assets first: if one fails, the cached page stays the old one, whose
+  // assets are still cached, instead of a new page that can't start offline.
   await cache.addAll(assetsIn(html).filter((u) => u.startsWith(self.location.origin)));
+  await cache.put(PAGE, res);
   for (const req of await cache.keys()) if (!keep.has(req.url)) await cache.delete(req);
 }
 
@@ -36,7 +38,8 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key);
+    // Only our own old caches: every app on zigakorosak.com shares them.
+    for (const key of await caches.keys()) if (key.startsWith("workout-") && key !== CACHE) await caches.delete(key);
     await self.clients.claim();
   })());
 });
@@ -48,7 +51,8 @@ async function networkFirstPage(e) {
   const timeout = new Promise((resolve) => setTimeout(resolve, NETWORK_TIMEOUT));
   try {
     const res = await Promise.race([network, timeout]);
-    if (res) return res;
+    // An error page (host down: 503) is worse than the cached app.
+    if (res && (res.ok || res.type === "opaqueredirect")) return res;
   } catch {
     // Offline: fall through to the cache.
   }
@@ -59,7 +63,11 @@ self.addEventListener("fetch", (e) => {
   const { request } = e;
   if (request.method !== "GET" || !request.url.startsWith(self.location.origin)) return;
   if (request.mode === "navigate") {
-    e.respondWith(networkFirstPage(e));
+    // Only the app's page. Opening another file in a tab (sw.js, the
+    // manifest, an icon) must not be cached as the page.
+    const url = new URL(request.url);
+    url.search = url.hash = "";
+    if (url.href === PAGE || url.href === PAGE + "index.html") e.respondWith(networkFirstPage(e));
     return;
   }
   e.respondWith(caches.match(request).then((hit) => hit ?? fetch(request)));

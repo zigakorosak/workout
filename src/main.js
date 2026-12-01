@@ -33,6 +33,8 @@ function setView(view) {
 const PHASES = ["Exercise", "Rest"];
 
 let segments = []; // { phase, start: Date, ms }
+// Times are Date.now(), not performance.now(): the latter doesn't advance
+// while the phone sleeps (screen locked mid-set), the wall clock does.
 let current = null; // { phase, start: Date, t0: ms timestamp }
 let wakeLock = null;
 let workoutT0 = 0; // segments run back to back, so total = now − this
@@ -46,14 +48,14 @@ function fmt(ms) {
 }
 
 function startSegment(phase) {
-  current = { phase, start: new Date(), t0: performance.now() };
+  current = { phase, start: new Date(), t0: Date.now() };
   phaseEl.textContent = phase;
   document.body.dataset.phase = phase.toLowerCase();
   mainBtn.textContent = phase === "Exercise" ? "Rest" : "Exercise";
 }
 
 function closeSegment() {
-  const ms = performance.now() - current.t0;
+  const ms = Date.now() - current.t0;
   segments.push({ phase: current.phase, start: current.start, ms });
   const li = document.createElement("li");
   li.className = current.phase.toLowerCase();
@@ -66,7 +68,7 @@ function closeSegment() {
 
 function tick() {
   if (!current) return;
-  const now = performance.now();
+  const now = Date.now();
   clockEl.textContent = fmt(now - current.t0);
   totalTimeEl.textContent = fmt(now - workoutT0);
   requestAnimationFrame(tick);
@@ -139,6 +141,7 @@ mainBtn.addEventListener("click", () => {
 
 doneBtn.addEventListener("click", () => {
   if (!current) return;
+  const hadFocus = document.activeElement === doneBtn; // lost once it's hidden
   closeSegment();
   phaseEl.textContent = "Done";
   totalEl.hidden = true; // the big clock shows the total now
@@ -148,6 +151,7 @@ doneBtn.addEventListener("click", () => {
   doneBtn.hidden = true;
   downloadBtn.hidden = false;
   newBtn.hidden = false;
+  if (hadFocus) downloadBtn.focus();
   wakeLock?.release();
   wakeLock = null;
 });
@@ -162,6 +166,7 @@ splitsToggle.addEventListener("click", () => {
 newBtn.addEventListener("click", () => {
   if (!downloaded && !confirm("Start a new workout without downloading these times?")) return;
   reset();
+  mainBtn.focus(); // the focused button was just hidden
 });
 
 // The wake lock drops when the tab is hidden; take it again on return.

@@ -14,6 +14,11 @@ screen without the browser bar. `public/manifest.webmanifest` and the icons
 in `public/`; `icon-maskable.svg` is the source of the maskable and Apple
 icons, the others are rendered from `public/favicon.svg`.
 
+Works offline: `public/sw.js` caches the page and its assets. The page is
+fetched network-first (3 s timeout), so an online launch — installed or not
+— always gets the latest deploy. Bump `CACHE` in `sw.js` only when the
+icons, favicon or manifest change.
+
 ```sh
 npm install
 npm run dev      # local dev server

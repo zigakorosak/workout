@@ -172,3 +172,8 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("beforeunload", (e) => {
   if (current || (segments.length && !downloaded)) e.preventDefault();
 });
+
+// Offline support (public/sw.js). Not in dev, where it would serve stale files.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+}
